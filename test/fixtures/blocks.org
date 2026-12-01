@@ -1,0 +1,40 @@
+#+TITLE: Blocks Fixture
+#+AUTHOR: Org Viewer
+#+DATE: 2026-12-01
+
+* Task with planning
+DEADLINE: <2026-12-24 Thu>
+SCHEDULED: [2026-12-01 Tue]
+
+Code block:
+
+#+BEGIN_SRC js
+function hello(name) {
+  return `Hello, ${name}!`;
+}
+#+END_SRC
+
+Example block (no formatting):
+
+#+BEGIN_EXAMPLE
+*not bold* and /not italic/
+#+END_EXAMPLE
+
+Quote:
+
+#+BEGIN_QUOTE
+Simplicity is a great virtue.
+#+END_QUOTE
+
+Center:
+
+#+BEGIN_CENTER
+Centered text
+#+END_CENTER
+
+Verse:
+
+#+BEGIN_VERSE
+Roses are red
+Violets are blue
+#+END_VERSE

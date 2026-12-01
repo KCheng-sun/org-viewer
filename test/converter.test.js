@@ -118,3 +118,42 @@ test('cell text is trimmed and inline formatted', () => {
   const r = convert('| x | *y* |\n| 1 | 2 |\n');
   assert.match(r.html, /<td><strong>y<\/strong><\/td>/);
 });
+
+// ---- Task 7: 块 + 时间戳/DEADLINE + 文档头 ----
+
+test('src block escaped without highlight fn', () => {
+  const r = convert('#+BEGIN_SRC js\nvar a = "<x>";\n#+END_SRC\n');
+  assert.match(r.html, /<pre class="ov-src"><code class="language-js">/);
+  assert.ok(r.html.includes('&lt;x&gt;'));
+});
+
+test('src block uses injected highlight fn', () => {
+  const r = convert('#+BEGIN_SRC js\nok\n#+END_SRC\n', { highlight: (c, l) => `<b>${l}</b>` });
+  assert.match(r.html, /<pre class="ov-src"><code class="language-js"><b>js<\/b><\/code><\/pre>/);
+});
+
+test('example block: raw, no inline formatting', () => {
+  const r = convert('#+BEGIN_EXAMPLE\n*not bold*\n#+END_EXAMPLE\n');
+  assert.ok(!r.html.includes('<strong>'));
+  assert.ok(r.html.includes('*not bold*'));
+});
+
+test('quote/center/verse blocks', () => {
+  const r = convert('#+BEGIN_QUOTE\nq\n#+END_QUOTE\n#+BEGIN_CENTER\nc\n#+END_CENTER\n#+BEGIN_VERSE\nv\n#+END_VERSE\n');
+  assert.match(r.html, /<blockquote>[\s\S]*q[\s\S]*<\/blockquote>/);
+  assert.match(r.html, /<div class="ov-center">/);
+  assert.match(r.html, /<div class="ov-verse">/);
+});
+
+test('deadline, scheduled and timestamps styled', () => {
+  const r = convert('* T\nDEADLINE: <2026-12-24 Thu>\nSCHEDULED: [2026-12-01 Tue]\n');
+  assert.match(r.html, /<p class="ov-deadline">[\s\S]*<span class="ov-ts">/);
+  assert.match(r.html, /<p class="ov-scheduled">/);
+});
+
+test('doc header block', () => {
+  const r = convert('#+TITLE: T\n#+AUTHOR: A\n#+DATE: 2026-12-01\n#+EMAIL: e@x.io\nbody\n');
+  assert.match(r.html, /<header class="ov-doc-header">/);
+  ['T', 'A', '2026-12-01', 'e@x.io'].forEach(s => assert.ok(r.html.includes(s)));
+  assert.equal(r.title, 'T');
+});

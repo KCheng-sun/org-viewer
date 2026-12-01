@@ -255,6 +255,54 @@ function tableToHtml(table) {
   return html;
 }
 
+// 块级 directive → HTML
+function collectRawText(node) {
+  if (!node) return '';
+  if (node.type === 'text') return node.value || '';
+  var s = '';
+  for (var i = 0; i < (node.children || []).length; i++) s += collectRawText(node.children[i]);
+  return s;
+}
+
+function paragraphNodeToHtml(node) {
+  var inner = inlineToHtml(node);
+  if (inner.trim() === '') return '';
+  var plain = inlineTextOnly(node);
+  var m = /^(DEADLINE|SCHEDULED):\s/.exec(plain);
+  var cls = m ? ' class="ov-' + m[1].toLowerCase() + '"' : '';
+  return '<p' + cls + '>' + inner + '</p>';
+}
+
+function directiveToHtml(node, opts) {
+  var name = String(node.directiveName || '').toLowerCase().replace(/:$/, '');
+  var raw = String(node.directiveRawValue || '').trim();
+
+  if (name === 'src' || name === 'example') {
+    var code = collectRawText(node);
+    var lang = name === 'src' ? raw : '';
+    var body;
+    var hl = null;
+    if (name === 'src' && typeof opts.highlight === 'function') {
+      try { hl = opts.highlight(code, lang); } catch (e) { hl = null; }
+    }
+    body = hl || orgviewer.esc(code); // falsy/异常 → 转义兑底(pre-flight 裁决)
+    var cls = name === 'example' ? 'ov-example' : 'ov-src';
+    var langCls = lang ? ' class="language-' + orgviewer.esc(lang) + '"' : '';
+    return '<pre class="' + cls + '"><code' + langCls + '>' + body + '</code></pre>';
+  }
+
+  var inner = '';
+  for (var i = 0; i < (node.children || []).length; i++) {
+    var c = node.children[i];
+    if (c.type === 'paragraph' || c.type === 'inlineContainer') inner += paragraphNodeToHtml(c);
+    else inner += inlineToHtml(c);
+  }
+  if (name === 'quote') return '<blockquote>' + inner + '</blockquote>';
+  if (name === 'center') return '<div class="ov-center">' + inner + '</div>';
+  if (name === 'verse') return '<div class="ov-verse">' + inner + '</div>';
+  return ''; // 未知 directive(含哨兵 OV_PAD/OV_BRK)跳过
+}
+
 orgviewer.convert = function (text, opts) {
   opts = opts || {};
   var headerOffset = opts.headerOffset == null ? 1 : opts.headerOffset;
@@ -327,14 +375,15 @@ orgviewer.convert = function (text, opts) {
       continue;
     }
 
-    if (node.type === 'directive') continue; // Task 7 处理块级 directive;doc 级关键词已被 preprocess 移除
+    if (node.type === 'directive') {
+      var blockHtml = directiveToHtml(node, opts);
+      if (blockHtml) currentTarget().push(blockHtml);
+      continue;
+    }
 
     if (node.type === 'paragraph' || node.type === 'inlineContainer') {
-      var inner = node.type === 'paragraph'
-        ? inlineToHtml(node)
-        : inlineToHtml(node);
-      if (inner.trim() === '') continue; // 空行产生的空容器
-      currentTarget().push('<p>' + inner + '</p>');
+      var pHtml = paragraphNodeToHtml(node);
+      if (pHtml) currentTarget().push(pHtml);
       continue;
     }
 
@@ -343,7 +392,15 @@ orgviewer.convert = function (text, opts) {
 
   while (stack.length) closeSection(stack.pop());
 
-  return { html: rootParts.join(''), title: title, toc: toc };
+  // 文档头(#+TITLE/AUTHOR/DATE/EMAIL)
+  var headerHtml = '';
+  if (pre.keywords.title) headerHtml += '<h1 class="ov-doc-title">' + orgviewer.esc(pre.keywords.title) + '</h1>';
+  ['author', 'date', 'email'].forEach(function (k) {
+    if (pre.keywords[k]) headerHtml += '<p class="ov-doc-meta">' + orgviewer.esc(pre.keywords[k]) + '</p>';
+  });
+  if (headerHtml) headerHtml = '<header class="ov-doc-header">' + headerHtml + '</header>';
+
+  return { html: headerHtml + rootParts.join(''), title: title, toc: toc };
 };
 
 // 供 render-page / render-github 复用的 DOM 组装(Task 9 提供 mountViewer)
