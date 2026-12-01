@@ -86,7 +86,9 @@ function linkToHtml(node) {
   if (!safe) return descHtml; // javascript: 等危险协议 → 降级纯文本
 
   if (isImageUrl(url)) {
-    return '<img src="' + orgviewer.esc(url) + '" alt="' + orgviewer.esc(plainDesc) + '" class="ov-img">';
+    // 无描述时 org.js 用 URI 本身充当文本 → 不生成冗余 alt
+    var alt = plainDesc && plainDesc !== url ? ' alt="' + orgviewer.esc(plainDesc) + '"' : '';
+    return '<img src="' + orgviewer.esc(url) + '"' + alt + ' class="ov-img">';
   }
   return '<a href="' + orgviewer.esc(url) + '" class="ov-link">' + descHtml + '</a>';
 }
@@ -271,6 +273,7 @@ function paragraphNodeToHtml(node) {
   var plain = inlineTextOnly(node);
   var m = /^(DEADLINE|SCHEDULED):\s/.exec(plain);
   var cls = m ? ' class="ov-' + m[1].toLowerCase() + '"' : '';
+  if (m) inner = inner.replace(/^(DEADLINE|SCHEDULED)(:)/, '<span class="ov-' + m[1].toLowerCase() + '-word">$1$2</span>');
   return '<p' + cls + '>' + inner + '</p>';
 }
 

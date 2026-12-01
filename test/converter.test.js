@@ -160,5 +160,18 @@ test('doc header block', () => {
 
 test('data: URI images render as img', () => {
   const r = convert('[[data:image/svg+xml;base64,PHN2Zz48L3N2Zz4]]\n');
-  assert.match(r.html, /<img src="data:image\/svg\+xml;base64,PHN2Zz48L3N2Zz4" alt="[^"]*" class="ov-img">/);
+  assert.match(r.html, /<img src="data:image\/svg\+xml;base64,PHN2Zz48L3N2Zz4"( alt="[^"]*")? class="ov-img">/);
+});
+
+test('deadline/scheduled word wrapped for styling', () => {
+  const r = convert('* T\nDEADLINE: <2026-12-24 Thu>\nSCHEDULED: [2026-12-01 Tue]\n');
+  assert.match(r.html, /<span class="ov-deadline-word">DEADLINE:<\/span>/);
+  assert.match(r.html, /<span class="ov-scheduled-word">SCHEDULED:<\/span>/);
+});
+
+test('image without description has no redundant alt', () => {
+  const r = convert('[[https://x.io/a.png]]\n');
+  assert.match(r.html, /<img src="https:\/\/x\.io\/a\.png" class="ov-img">/); // alt 缺省
+  const r2 = convert('[[https://x.io/a.png][logo]]\n');
+  assert.match(r2.html, /alt="logo"/); // 有描述时保留
 });
