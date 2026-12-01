@@ -357,7 +357,41 @@ orgviewer.convert = function (text, opts) {
     return sec ? sec.parts : rootParts;
   }
 
+  // preprocess 在嵌套层内拆分时会在新列表首项文本前置零宽空格(\u200B):
+  // 渲染前预扫描,把它从兄弟位置挪进上一列表的末条目 children,恢复 org 的真实嵌套。
+  function stripZwsp(node) {
+    if (!node) return;
+    if (node.type === 'text' && node.value && node.value.indexOf('\u200B') !== -1) {
+      node.value = node.value.split('\u200B').join('');
+    }
+    var kids = node.children;
+    if (kids) for (var i = 0; i < kids.length; i++) stripZwsp(kids[i]);
+  }
+
+  function reattachMarkedList(node, prevList) {
+    var marked = false;
+    var first = (node.children || [])[0];
+    if (first && inlineTextOnly(first).indexOf('\u200B') !== -1) marked = true;
+    stripZwsp(node); // 无论是否挂回都清掉标记,避免可见的零宽字符残留
+    if (marked && prevList && (prevList.children || []).length) {
+      var lastItem = prevList.children[prevList.children.length - 1];
+      lastItem.children.push(node);
+      return true;
+    }
+    return false;
+  }
+
   var nodes = doc.nodes || [];
+  // 预扫描:必须在渲染循环前完成挂回(主循环顺序渲染,事后挪节点无效)
+  var prevListForMark = null;
+  for (var w = 0; w < nodes.length; w++) {
+    var wn = nodes[w];
+    if (!wn) continue;
+    if (wn.type === 'unorderedList' || wn.type === 'orderedList' || wn.type === 'definitionList') {
+      if (reattachMarkedList(wn, prevListForMark)) { nodes.splice(w, 1); w--; continue; }
+      prevListForMark = wn;
+    }
+  }
   for (var i = 0; i < nodes.length; i++) {
     var node = nodes[i];
     if (!node) continue;

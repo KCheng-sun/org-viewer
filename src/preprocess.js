@@ -17,6 +17,7 @@ orgviewer.preprocess = function (text) {
   // 有序信息丢失。同缩进、异类型、相邻或仅隔空行 → 插 #+OV_BRK 拆开
   // (converter 跳过未知 directive)。缩进不同 = 嵌套列表,不拆。
   var lastItemType = null, lastItemIndent = 0, lastItemIdx = -2;
+  var runBase = null; // 当前连续列表序列的首项缩进
 
   function itemType(line) {
     if (/^\s*[-+*]\s/.test(line)) return 'u';
@@ -36,9 +37,20 @@ orgviewer.preprocess = function (text) {
         for (var j = lastItemIdx + 1; j < i; j++) {
           if (lines[j].trim() !== '') { betweenBlank = false; break; }
         }
-        if (i - lastItemIdx === 1 || betweenBlank) out.push('#+OV_BRK');
+        if (i - lastItemIdx === 1 || betweenBlank) {
+          out.push('#+OV_BRK');
+          // 拆分发生在嵌套层内(缩进 > 本轮列表起始缩进):在新列表首项标记
+          // 零宽空格,converter 据此把它挂回上一列表的末条目,恢复真 org 的嵌套
+          if (runBase !== null && indent > runBase) {
+            line = line.replace(/^(\s*(?:[-+*]|\d+[.)])\s+)/, '$1\u200B');
+          }
+          runBase = indent; // 新列表从该缩进重新起算
+        }
       }
+      if (runBase === null) runBase = indent;
       lastItemType = it; lastItemIndent = indent; lastItemIdx = i;
+    } else if (line.trim() !== '') {
+      runBase = null; // 非列表非空行:列表序列结束
     }
 
     // ② drawer:行首 :NAME: 单独成行 → 跳过直到 :END:

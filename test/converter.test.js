@@ -175,3 +175,14 @@ test('image without description has no redundant alt', () => {
   const r2 = convert('[[https://x.io/a.png][logo]]\n');
   assert.match(r2.html, /alt="logo"/); // 有描述时保留
 });
+
+test('same-indent mixed nested lists reattach under parent item', () => {
+  const r = convert('- [x] parent\n  - child u\n  1. one\n  2. two\n');
+  assert.ok(!r.html.includes('OV_BRK'));
+  assert.match(r.html, /<ul><li class="ov-item ov-checked"><input[^>]*> ?parent<ul><li>child u<\/li><\/ul><ol><li>one<\/li><li>two<\/li><\/ol><\/li><\/ul>/);
+});
+
+test('top-level mixed lists stay siblings', () => {
+  const r = convert('- a\n- b\n\n1. one\n2. two\n');
+  assert.match(r.html, /<\/ul><ol><li>one<\/li><li>two<\/li><\/ol>/);
+});
