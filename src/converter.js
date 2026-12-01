@@ -189,6 +189,72 @@ function firstTextNode(node) {
   return null;
 }
 
+// 表格:分隔行(单 cell、仅 +-<>lrc 字符)的前一行是表头;对齐标记在分隔文本里
+function isSeparatorRow(row) {
+  var cells = row.children || [];
+  if (cells.length !== 1) return false;
+  var t = inlineTextOnly(cells[0]).trim();
+  return /[-<>lrc+\s]/.test(t) && t.indexOf('--') !== -1 && /^[+<>lrc\s-]*$/.test(t);
+}
+
+function alignmentsFromSeparator(row) {
+  var t = inlineTextOnly((row.children || [])[0]).trim();
+  // "<r>---+<l>---" → 按未被 <> 包裹的 + 拆段 → 每段取 <> 内标记
+  var aligns = [];
+  var segs = t.split('+');
+  for (var i = 0; i < segs.length; i++) {
+    var seg = segs[i];
+    var m = /<([lrc])>/.exec(seg);
+    aligns.push(m ? m[1] : 'l');
+  }
+  return aligns;
+}
+
+function tableToHtml(table) {
+  var rows = (table.children || []).slice();
+  var aligns = null;
+  var headerIdx = -1;
+
+  // 定位分隔行与表头
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].type === 'tableRow' && isSeparatorRow(rows[i])) {
+      aligns = alignmentsFromSeparator(rows[i]);
+      headerIdx = i - 1;
+      rows.splice(i, 1); // 移除分隔行
+      break;
+    }
+  }
+
+  function cellHtml(cell, isHeader, colIdx) {
+    var inner = '';
+    for (var k = 0; k < (cell.children || []).length; k++) inner += inlineToHtml(cell.children[k]);
+    inner = inner.trim();
+    var a = aligns ? (aligns[colIdx] || 'l') : 'l';
+    var cls = aligns ? ' class="ov-align-' + (a === 'l' ? 'left' : a === 'r' ? 'right' : 'center') + '"' : '';
+    return '<' + (isHeader ? 'th' : 'td') + cls + '>' + inner + '</' + (isHeader ? 'th' : 'td') + '>';
+  }
+
+  function rowHtml(row, isHeader) {
+    var cells = row.children || [];
+    var s = '<tr>';
+    for (var c = 0; c < cells.length; c++) s += cellHtml(cells[c], isHeader, c);
+    return s + '</tr>';
+  }
+
+  var html = '<table class="ov-table">';
+  if (headerIdx >= 0 && rows.length > 0) {
+    var head = rows.splice(headerIdx, 1)[0];
+    html += '<thead>' + rowHtml(head, true) + '</thead>';
+  }
+  html += '<tbody>';
+  for (var r = 0; r < rows.length; r++) {
+    if (rows[r].type !== 'tableRow') continue;
+    html += rowHtml(rows[r], false);
+  }
+  html += '</tbody></table>';
+  return html;
+}
+
 orgviewer.convert = function (text, opts) {
   opts = opts || {};
   var headerOffset = opts.headerOffset == null ? 1 : opts.headerOffset;
@@ -253,6 +319,11 @@ orgviewer.convert = function (text, opts) {
 
     if (node.type === 'unorderedList' || node.type === 'orderedList' || node.type === 'definitionList') {
       currentTarget().push(listToHtml(node));
+      continue;
+    }
+
+    if (node.type === 'table') {
+      currentTarget().push(tableToHtml(node));
       continue;
     }
 

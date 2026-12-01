@@ -1,0 +1,9 @@
+| Name  | Age | Notes          |
+|<r>----+<l>--+<c>-------------|
+| Alice | 30  | *bold* in cell |
+| Bob   | 25  | /italic/ note  |
+
+Table without header:
+
+| a | b |
+| 1 | 2 |

@@ -98,3 +98,23 @@ test('nested ordered list inside unordered is not split by sentinel', () => {
   assert.ok(!r.html.includes('OV_BRK'));
   assert.match(r.html, /<ul><li>parent<ol><li>first<\/li><li>second<\/li><\/ol><\/li><li>next<\/li><\/ul>/);
 });
+
+// ---- Task 6: 表格 ----
+
+test('table with header and alignment', () => {
+  const r = convert('| Name | Age |\n|<r>---+<l>---|\n| Tom | 12 |\n');
+  assert.match(r.html, /<thead><tr><th[^>]*>Name<\/th><th[^>]*>Age<\/th><\/tr><\/thead>/);
+  assert.match(r.html, /<td class="ov-align-right">Tom<\/td>/);
+  assert.match(r.html, /<td class="ov-align-left">12<\/td>/);
+  assert.ok(!r.html.includes('---'));
+});
+
+test('table without separator has no thead', () => {
+  const r = convert('| a | b |\n| 1 | 2 |\n');
+  assert.ok(!r.html.includes('<thead>'));
+});
+
+test('cell text is trimmed and inline formatted', () => {
+  const r = convert('| x | *y* |\n| 1 | 2 |\n');
+  assert.match(r.html, /<td><strong>y<\/strong><\/td>/);
+});
