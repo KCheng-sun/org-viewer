@@ -1,0 +1,53 @@
+#+TITLE: Org Viewer Sample
+#+AUTHOR: Org Viewer Project
+#+DATE: 2026-12-01
+#+EMAIL: viewer@example.com
+#+TODO: TODO WAIT | DONE CANCELLED
+
+This document exercises every Org Viewer feature. Open it via =file://= to
+verify the extension end to end.
+
+* TODO [#A] Write documentation :docs:writing:
+DEADLINE: <2026-12-24 Thu>
+SCHEDULED: [2026-12-01 Tue]
+
+Some *bold*, /italic/, _underline_, =verbatim= and ~code~ inline markup.
+A [[https://orgmode.org][link to orgmode.org]] and an image:
+
+[[https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Org-mode-unicorn.svg/240px-Org-mode-unicorn.svg.png]]
+
+* WAIT [#B] Review specs :review:
+- [ ] read the design doc
+- [x] approve milestones
+  - nested unordered child
+  1. ordered nested one
+  2. ordered nested two
+
+- term :: meaning of the term
+- other :: another definition
+
+* DONE [#C] Ship release :release:
+| Task            | Owner | Status |
+|<r>---+<l>------+<c>------|
+| parser        | alice | *done* |
+| converter     | bob   | /wip/  |
+
+#+BEGIN_SRC js
+function hello(name) {
+  return `Hello, ${name}!`;
+}
+#+END_SRC
+
+#+BEGIN_EXAMPLE
+*literal* text, no markup
+#+END_EXAMPLE
+
+#+BEGIN_QUOTE
+Simplicity is a great virtue.
+#+END_QUOTE
+
+#+BEGIN_CENTER
+centered line
+#+END_CENTER
+
+Cancelled item: CANCELLED old experiment

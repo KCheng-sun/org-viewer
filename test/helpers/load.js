@@ -7,8 +7,9 @@ const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 
-function loadFiles(files) {
+function loadFiles(files, extraGlobals) {
   const ctx = { console };
+  if (extraGlobals) Object.assign(ctx, extraGlobals);
   vm.createContext(ctx);
   for (const f of files) {
     const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
