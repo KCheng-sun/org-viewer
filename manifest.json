@@ -18,6 +18,20 @@
       ],
       "css": ["src/viewer.css"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://github.com/*"],
+      "js": [
+        "vendor/org.js",
+        "vendor/hljs.min.js",
+        "src/preprocess.js",
+        "src/converter.js",
+        "src/toc.js",
+        "src/toolbar.js",
+        "src/render-github.js"
+      ],
+      "css": ["src/viewer.css"],
+      "run_at": "document_idle"
     }
   ],
   "action": { "default_popup": "src/popup.html" }

@@ -179,6 +179,25 @@ pre.ov-raw {
   white-space: pre-wrap;
 }
 
+/* ---------- GitHub blob 面板 ---------- */
+.ov-github-panel {
+  border: 1px solid var(--ov-border); border-radius: 6px;
+  margin: .5rem 0 1rem; overflow: hidden; background: var(--ov-bg);
+}
+.ov-github-tabs { display: flex; gap: .25rem; padding: .4rem .6rem; border-bottom: 1px solid var(--ov-border); background: var(--ov-panel-bg); }
+.ov-github-tab {
+  font: .8rem system-ui, sans-serif;
+  background: none; color: var(--ov-fg-muted);
+  border: 1px solid transparent; border-radius: 6px;
+  padding: .25rem .8rem; cursor: pointer;
+}
+.ov-github-tab-active { color: var(--ov-fg); font-weight: 600; border-color: var(--ov-border); background: var(--ov-bg); }
+.ov-github-host .ov-viewer { margin: 0; padding: 1rem; max-width: none; }
+.ov-github-host .ov-toolbar { position: static; margin-left: auto; }
+.ov-github-host .ov-toc-panel { position: static; width: auto; border-right: none; border-bottom: 1px solid var(--ov-border); }
+.ov-github-host .ov-viewer:has(.ov-toc-panel:not([hidden])) { margin-left: 0; }
+.ov-github-panel p { color: var(--ov-fg-muted); padding: .8rem 1rem; margin: 0; }
+
 /* ---------- 打印 ---------- */
 @media print {
   .ov-toolbar, .ov-toc-panel { display: none !important; }
