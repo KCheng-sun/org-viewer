@@ -1,5 +1,7 @@
 # Org Viewer
 
+English | [简体中文](README.zh-CN.md)
+
 A Chrome extension (Manifest V3) that renders org-mode documents as
 formatted HTML — org-html-export quality, right in the browser.
 
