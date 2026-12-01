@@ -1,0 +1,47 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const { loadFiles } = require('./helpers/load.js');
+
+const { orgviewer } = loadFiles(['vendor/org.js', 'src/preprocess.js', 'src/converter.js']);
+const convert = orgviewer.convert;
+
+test('first paragraph is not dropped (org.js bug workaround)', () => {
+  const r = convert('para one\n\npara two\n');
+  assert.ok(r.html.includes('para one') && r.html.includes('para two'));
+});
+
+test('heading split: todo, priority, tags, numbering, fold', () => {
+  const r = convert('* TODO [#A] Ship it :work:\n** DONE Done thing\n');
+  assert.match(r.html, /<span class="ov-todo">TODO<\/span>/);
+  assert.match(r.html, /<span class="ov-pri ov-pri-A">\[#A\]<\/span>/);
+  assert.match(r.html, /<span class="ov-tags">:work:<\/span>/);
+  assert.match(r.html, /<span class="ov-done">DONE<\/span>/);
+  assert.match(r.html, /id="sec-1"/);
+  assert.match(r.html, /id="sec-1\.1"/);
+  assert.match(r.html, /<details[^>]*class="ov-section[^"]*"/);
+  assert.equal(r.toc.length, 2);
+  assert.equal(r.toc[0].id, 'sec-1');
+  assert.equal(r.toc[0].text, 'TODO [#A] Ship it');
+});
+
+test('custom todo keywords via #+TODO', () => {
+  const r = convert('#+TODO: WAIT | CANCELLED\n* WAIT Something\n* CANCELLED Nope\n');
+  assert.match(r.html, /<span class="ov-todo">WAIT<\/span>/);
+  assert.match(r.html, /<span class="ov-done">CANCELLED<\/span>/);
+});
+
+test('title extracted from #+TITLE', () => {
+  const r = convert('#+TITLE: My Doc\nbody\n');
+  assert.equal(r.title, 'My Doc');
+});
+
+test('empty and garbage input do not throw', () => {
+  assert.deepEqual(convert(''), { html: '', title: null, toc: [] });
+  assert.ok(convert('random @#$ <b>text</b>').html.includes('random'));
+  assert.ok(!convert('x <script>y</script>').html.includes('<script>'));
+});
+
+test('single line document renders', () => {
+  const r = convert('just one line of *text*');
+  assert.ok(r.html.includes('just one line of'));
+});

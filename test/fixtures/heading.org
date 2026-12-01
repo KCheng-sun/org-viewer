@@ -1,0 +1,14 @@
+#+TITLE: Fixture Headings
+#+AUTHOR: Tester
+
+* TODO [#A] Ship it :work:
+First section content.
+
+** DONE Done thing :home:urgent:
+Second section content.
+
+*** Deep nesting
+More content.
+
+* WAIT Custom state here
+#+TODO: WAIT | CANCELLED
