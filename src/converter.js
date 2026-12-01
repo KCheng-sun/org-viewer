@@ -65,13 +65,54 @@ function withTimestamps(escaped) {
     .replace(/\[(\d{4}-\d{2}-\d{2}[^\]]*?)\]/g, '<span class="ov-ts">[$1]</span>');
 }
 
-// 行内节点 → HTML(Task 3:仅 text;Task 4 扩展强调/链接)
+// 行内节点 → HTML(Task 4:强调/链接/图片;递归)
+var OV_HAS_SCHEME = /^[a-z][a-z0-9+.\-]*:/i;
+var OV_SAFE_PROTO = /^(https?|file|data):/i;
+
+function isImageUrl(url) {
+  return /\.(png|jpe?g|gif|svg|webp)$/i.test(url);
+}
+
+function linkToHtml(node) {
+  var url = String(node.src || '');
+  var descParts = [];
+  for (var i = 0; i < (node.children || []).length; i++) descParts.push(inlineToHtml(node.children[i]));
+  var descHtml = descParts.join('');
+  var plainDesc = inlineTextOnly(node) || url;
+  if (descHtml === '') descHtml = orgviewer.esc(url);
+
+  var safe = OV_SAFE_PROTO.test(url) || !OV_HAS_SCHEME.test(url); // 白名单协议或相对路径
+  if (!safe) return descHtml; // javascript: 等危险协议 → 降级纯文本
+
+  if (isImageUrl(url)) {
+    return '<img src="' + orgviewer.esc(url) + '" alt="' + orgviewer.esc(plainDesc) + '" class="ov-img">';
+  }
+  return '<a href="' + orgviewer.esc(url) + '" class="ov-link">' + descHtml + '</a>';
+}
+
 function inlineToHtml(node) {
   if (!node) return '';
   if (node.type === 'text') return withTimestamps(orgviewer.esc(node.value));
+  if (node.type === 'link') return linkToHtml(node);
+  var tag = {
+    bold: 'strong',
+    italic: 'em',
+    underline: 'u',
+    strikethrough: 'del',
+    dashed: 'del',
+    code: 'code',
+    verbatim: 'code',
+    subscript: 'sub',
+    superscript: 'sup'
+  }[node.type];
   var parts = [];
   for (var i = 0; i < (node.children || []).length; i++) parts.push(inlineToHtml(node.children[i]));
-  return parts.join('');
+  var inner = parts.join('');
+  if (tag) {
+    var cls = node.type === 'verbatim' ? ' class="ov-verbatim"' : '';
+    return '<' + tag + cls + '>' + inner + '</' + tag + '>';
+  }
+  return inner;
 }
 
 function inlineTextOnly(node) {

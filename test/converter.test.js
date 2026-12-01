@@ -45,3 +45,26 @@ test('single line document renders', () => {
   const r = convert('just one line of *text*');
   assert.ok(r.html.includes('just one line of'));
 });
+
+// ---- Task 4: 行内强调 + 链接/图片 + 注入防护 ----
+
+test('emphasis marks render', () => {
+  const r = convert('a *b* /c/ =d= ~e~ +f+ _g_ h^i^');
+  ['<strong>b</strong>', '<em>c</em>', '<code>d</code>', '<del>f</del>', '<u>g</u>']
+    .forEach(s => assert.ok(r.html.includes(s), s));
+});
+
+test('script injection escaped everywhere', () => {
+  const r = convert('* <script>x</script>\n\n<img src=x onerror=alert(1)>\n');
+  assert.ok(!r.html.includes('<script>'));
+  assert.ok(!/<img src=x/.test(r.html));
+});
+
+test('links: with desc, bare, image, javascript', () => {
+  const r = convert('[[https://example.com][a link]] [[https://example.com]] [[https://x.io/a.png]] [[javascript:alert(1)]]\n');
+  assert.match(r.html, /<a href="https:\/\/example\.com"[^>]*>a link<\/a>/);
+  assert.match(r.html, /<a href="https:\/\/example\.com"[^>]*>https:\/\/example\.com<\/a>/);
+  assert.match(r.html, /<img src="https:\/\/x\.io\/a\.png"/);
+  assert.ok(!r.html.includes('href="javascript:'));
+  assert.ok(r.html.includes('alert(1)'));
+});

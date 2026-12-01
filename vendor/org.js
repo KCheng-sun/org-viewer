@@ -917,7 +917,8 @@ var Org = (function () {
         var bodyContainer = this.emphasizeElementByMarker(bodyNode, marker);
         result.push(bodyContainer);
 
-        previousLast = emphasisPattern.lastIndex - post.length;
+        // [org-viewer patch] 配合 post 零宽断言:post 未被消费,回退量归零
+        previousLast = emphasisPattern.lastIndex;
       }
 
       if (emphasisPattern.lastIndex === 0 ||
@@ -999,7 +1000,9 @@ var Org = (function () {
           this.bodyRegexp +
           "[^" + this.borderForbidden + "])" +
           "\\2" +
-          "([" + this.postEmphasis +"]|$|\r?\n)",              // \4 => post
+          // [org-viewer patch] 后置字符改为零宽断言:原版消费后置空格,
+          // 导致相邻强调标记(a *b* /c/)互相偷 pre 字符而解析失败。
+          "(?=([" + this.postEmphasis +"]|$|\r?\n))",      // \4 => post(仅捕获,不消费)
           // flags
           "g"
       );

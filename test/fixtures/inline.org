@@ -1,0 +1,3 @@
+Emphasis *bold* /italic/ =code= ~verbatim~ +strike+ _under_ and super^2^ sub~1~.
+
+Links: [[https://example.com][site]] [[https://example.com]] [[file:pic.png]] [[data:image/png;base64,AAAA]] [[javascript:alert(1)]] [[weird:proto]] [[./rel.png]]
