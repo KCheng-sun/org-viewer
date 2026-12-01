@@ -2,6 +2,10 @@
 // GitHub blob 页入口走 render-github.js(Task 10),不进这里。
 (function () {
   'use strict';
+
+  // 测试沙箱/无 DOM 环境:不启动
+  if (typeof location === 'undefined' || typeof document === 'undefined') return;
+
   if (!/\.org$/i.test(location.pathname)) return;
 
   // Chrome 把 file:///*.org 与 text/plain 呈现为纯文本,原文即 body 文本

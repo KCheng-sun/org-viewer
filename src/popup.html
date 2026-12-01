@@ -1,8 +1,44 @@
 <!doctype html>
 <html>
-<head><meta charset="utf-8"><title>Org Viewer</title></head>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px/1.5 system-ui, sans-serif; width: 320px; margin: 0; padding: 14px; color: #24292f; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .ver { color: #6a737d; font-size: 11px; margin-bottom: 10px; }
+  h2 { font-size: 13px; margin: 14px 0 4px; }
+  ol { margin: 4px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .privacy { background: #f6f8fa; border-radius: 6px; padding: 8px 10px; margin-top: 12px; font-size: 12px; }
+  a { color: #0366d6; }
+</style>
+</head>
 <body>
-  <!-- Task 11 占位:popup 最终版后续任务实现 -->
-  <p style="font: 13px system-ui; margin: 8px;">Org Viewer is active on .org files.</p>
+  <h1>Org Viewer</h1>
+  <div class="ver" id="version">v</div>
+
+  <h2>Render .org files</h2>
+  <p>Open any local <code>.org</code> file, a
+    <code>raw.githubusercontent.com</code> org file, or a GitHub blob page —
+    it renders as formatted HTML with a table of contents, dark mode and a
+    raw-view toggle.</p>
+
+  <h2>Enable local file access</h2>
+  <ol>
+    <li>Go to <a href="chrome://extensions" id="extlink">chrome://extensions</a></li>
+    <li>Find <b>Org Viewer</b> → <b>Details</b></li>
+    <li>Turn on <b>Allow access to file URLs</b></li>
+  </ol>
+
+  <div class="privacy">
+    <b>Privacy:</b> Org Viewer runs entirely in your browser. No network
+    requests, no analytics, no tracking. Your documents never leave your
+    machine.
+  </div>
+
+  <script>
+    document.getElementById('version').textContent =
+      'Version ' + chrome.runtime.getManifest().version;
+  </script>
 </body>
 </html>
