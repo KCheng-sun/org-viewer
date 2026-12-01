@@ -123,6 +123,72 @@ function inlineTextOnly(node) {
   return s;
 }
 
+// 列表:unordered/ordered/definition + checkbox + 嵌套
+function listMarkup(type) {
+  if (type === 'orderedList') return ['<ol>', '</ol>'];
+  if (type === 'definitionList') return ['<dl>', '</dl>'];
+  return ['<ul>', '</ul>'];
+}
+
+function listToHtml(list) {
+  var open = listMarkup(list.type)[0];
+  var close = listMarkup(list.type)[1];
+  var items = [];
+  for (var i = 0; i < (list.children || []).length; i++) {
+    var el = list.children[i];
+    items.push(listElementToHtml(el));
+  }
+  return open + items.join('') + close;
+}
+
+function listElementToHtml(el) {
+  // 定义列表项:term 字段 + 定义正文
+  if (el.isDefinitionList && el.term) {
+    var termHtml = Array.isArray(el.term) ? el.term.map(inlineToHtml).join('') : inlineToHtml(el.term);
+    return '<dt>' + termHtml + '</dt>' +
+      '<dd>' + childrenOfListElement(el) + '</dd>';
+  }
+  var body = childrenOfListElement(el);
+  // checkbox:childrenOfListElement 剥离前缀后留下的标记字符
+  if (el._ovCb) {
+    var checked = (el._ovCb === 'x' || el._ovCb === 'X') ? ' checked' : '';
+    return '<li class="ov-item' + (checked ? ' ov-checked' : '') + '">' +
+      '<input type="checkbox"' + checked + ' disabled> ' + body + '</li>';
+  }
+  return '<li>' + body + '</li>';
+}
+
+function childrenOfListElement(el) {
+  // 首个 inlineContainer 是条目文本(checkbox 前缀先从文本上剥掉),后续 list 是嵌套子列表
+  var parts = [];
+  el._ovCb = null;
+  for (var i = 0; i < (el.children || []).length; i++) {
+    var child = el.children[i];
+    if (child.type === 'unorderedList' || child.type === 'orderedList' || child.type === 'definitionList') {
+      parts.push(listToHtml(child));
+    } else {
+      var textNode = firstTextNode(child);
+      if (i === 0 && textNode && el._ovCb === null) {
+        var m = /^\[([ xX-])\]\s+/.exec(textNode.value);
+        if (m) { textNode.value = textNode.value.slice(m[0].length); el._ovCb = m[1]; }
+      }
+      parts.push(inlineToHtml(child));
+    }
+  }
+  return parts.join('');
+}
+
+function firstTextNode(node) {
+  if (!node) return null;
+  if (node.type === 'text') return node;
+  var children = node.children || [];
+  for (var i = 0; i < children.length; i++) {
+    var t = firstTextNode(children[i]);
+    if (t) return t;
+  }
+  return null;
+}
+
 orgviewer.convert = function (text, opts) {
   opts = opts || {};
   var headerOffset = opts.headerOffset == null ? 1 : opts.headerOffset;
@@ -184,6 +250,11 @@ orgviewer.convert = function (text, opts) {
     }
 
     if (node.type === 'horizontalRule') { currentTarget().push('<hr>'); continue; }
+
+    if (node.type === 'unorderedList' || node.type === 'orderedList' || node.type === 'definitionList') {
+      currentTarget().push(listToHtml(node));
+      continue;
+    }
 
     if (node.type === 'directive') continue; // Task 7 处理块级 directive;doc 级关键词已被 preprocess 移除
 

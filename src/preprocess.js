@@ -13,8 +13,33 @@ orgviewer.preprocess = function (text) {
   var inDrawer = false;
   var drawerStart = -1;
 
+  // 混合列表哨兵:org.js 会把空行分隔的不同类型列表(无序+有序)合并成一个,
+  // 有序信息丢失。同缩进、异类型、相邻或仅隔空行 → 插 #+OV_BRK 拆开
+  // (converter 跳过未知 directive)。缩进不同 = 嵌套列表,不拆。
+  var lastItemType = null, lastItemIndent = 0, lastItemIdx = -2;
+
+  function itemType(line) {
+    if (/^\s*[-+*]\s/.test(line)) return 'u';
+    if (/^\s*\d+[.)]\s/.test(line)) return 'o';
+    return null;
+  }
+
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
+
+    // ⓪ 混合列表拆分
+    var it = itemType(line);
+    if (it) {
+      var indent = line.match(/^\s*/)[0].length;
+      if (lastItemType && it !== lastItemType && indent === lastItemIndent) {
+        var betweenBlank = true;
+        for (var j = lastItemIdx + 1; j < i; j++) {
+          if (lines[j].trim() !== '') { betweenBlank = false; break; }
+        }
+        if (i - lastItemIdx === 1 || betweenBlank) out.push('#+OV_BRK');
+      }
+      lastItemType = it; lastItemIndent = indent; lastItemIdx = i;
+    }
 
     // ② drawer:行首 :NAME: 单独成行 → 跳过直到 :END:
     if (inDrawer) {

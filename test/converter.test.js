@@ -68,3 +68,33 @@ test('links: with desc, bare, image, javascript', () => {
   assert.ok(!r.html.includes('href="javascript:'));
   assert.ok(r.html.includes('alert(1)'));
 });
+
+// ---- Task 5: 列表 + checkbox + 定义列表 ----
+
+test('unordered and ordered lists', () => {
+  const r = convert('- a\n- b\n\n1. one\n2. two\n');
+  assert.match(r.html, /<ul><li>a<\/li><li>b<\/li><\/ul>/);
+  assert.match(r.html, /<ol><li>one<\/li><li>two<\/li><\/ol>/);
+});
+
+test('checkbox states', () => {
+  const r = convert('- [ ] open\n- [x] closed\n');
+  assert.match(r.html, /<input type="checkbox" disabled>/);
+  assert.match(r.html, /<input type="checkbox" checked disabled>/);
+});
+
+test('nested list inside list item', () => {
+  const r = convert('- parent\n  - child\n');
+  assert.match(r.html, /<li>parent<ul><li>child<\/li><\/ul><\/li>/);
+});
+
+test('definition list', () => {
+  const r = convert('- term :: the definition\n');
+  assert.match(r.html, /<dl><dt>term<\/dt><dd>the definition<\/dd><\/dl>/);
+});
+
+test('nested ordered list inside unordered is not split by sentinel', () => {
+  const r = convert('- parent\n  1. first\n  2. second\n- next\n');
+  assert.ok(!r.html.includes('OV_BRK'));
+  assert.match(r.html, /<ul><li>parent<ol><li>first<\/li><li>second<\/li><\/ol><\/li><li>next<\/li><\/ul>/);
+});

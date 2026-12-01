@@ -1,0 +1,20 @@
+Plain lists:
+
+- first item
+- second item with *emphasis*
+  - nested child
+  1. ordered nested
+  2. another
+- [ ] unchecked task
+- [x] checked task
+
+1. ordered one
+2. ordered two
+
+- alpha
+- beta
+
+Definition list:
+
+- beagle :: a small hound
+- pug :: a small dog with a wrinkled face
