@@ -12,9 +12,9 @@ DEADLINE: <2026-12-24 Thu>
 SCHEDULED: [2026-12-01 Tue]
 
 Some *bold*, /italic/, _underline_, =verbatim= and ~code~ inline markup.
-A [[https://orgmode.org][link to orgmode.org]] and an image:
+A [[https://orgmode.org][link to orgmode.org]] and an inline image (data URI, no network needed):
 
-[[https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Org-mode-unicorn.svg/240px-Org-mode-unicorn.svg.png]]
+[[data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNDAiIGhlaWdodD0iMTQwIj48cmVjdCB3aWR0aD0iMjQwIiBoZWlnaHQ9IjE0MCIgZmlsbD0iIzdhYTJmNyIgcng9IjEyIi8+PHRleHQgeD0iMTIwIiB5PSI4MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiNmZmZmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk9yZy1tb2RlPC90ZXh0Pjwvc3ZnPg==]]
 
 * WAIT [#B] Review specs :review:
 - [ ] read the design doc

@@ -70,6 +70,7 @@ var OV_HAS_SCHEME = /^[a-z][a-z0-9+.\-]*:/i;
 var OV_SAFE_PROTO = /^(https?|file|data):/i;
 
 function isImageUrl(url) {
+  if (/^data:image\//i.test(url)) return true; // 内嵌图(白名单协议内)
   return /\.(png|jpe?g|gif|svg|webp)$/i.test(url);
 }
 

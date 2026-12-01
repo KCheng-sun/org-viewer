@@ -157,3 +157,8 @@ test('doc header block', () => {
   ['T', 'A', '2026-12-01', 'e@x.io'].forEach(s => assert.ok(r.html.includes(s)));
   assert.equal(r.title, 'T');
 });
+
+test('data: URI images render as img', () => {
+  const r = convert('[[data:image/svg+xml;base64,PHN2Zz48L3N2Zz4]]\n');
+  assert.match(r.html, /<img src="data:image\/svg\+xml;base64,PHN2Zz48L3N2Zz4" alt="[^"]*" class="ov-img">/);
+});
