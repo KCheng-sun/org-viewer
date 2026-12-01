@@ -30,7 +30,7 @@ function createElement(tag) {
     addEventListener: function (ev, fn) { (el.listeners[ev] = el.listeners[ev] || []).push(fn); },
     classList: null,
   };
-  // textContent 与 innerHTML 近似联动(真 DOM 行为)
+  // textContent 与 innerHTML 近似联动(贴近真 DOM:读取=子孙文本串接,赋值=清空子节点)
   var _html = '';
   var esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   var strip = s => s.replace(/<[^>]*>/g, '');
@@ -39,8 +39,12 @@ function createElement(tag) {
     set: (v) => { _html = String(v); el._text = strip(_html); },
   });
   Object.defineProperty(el, 'textContent', {
-    get: () => el._text || '',
-    set: (v) => { el._text = String(v); _html = esc(el._text); },
+    get: () => (el._text || '') + el.children.map(c => c.textContent).join(''),
+    set: (v) => {
+      el.children.length = 0; // 真 DOM:设置 textContent 移除所有子节点
+      el._text = String(v);
+      _html = esc(el._text);
+    },
   });
   el.classList = classList(el);
   return el;

@@ -11,6 +11,9 @@
   // Chrome 把 file:///*.org 与 text/plain 呈现为纯文本,原文即 body 文本
   var rawText = document.body.textContent || '';
 
+  // 清空原始 <pre>(否则原文留在页面顶部,渲染结果追加在后)
+  document.body.textContent = '';
+
   function highlight(code, lang) {
     try {
       if (typeof hljs !== 'undefined' && lang && hljs.getLanguage(lang)) {
@@ -32,10 +35,10 @@
     try {
       chrome.storage.local.get(['theme'], function (res) {
         if (res && res.theme) ctl.setTheme(res.theme);
-        else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ctl.setTheme('dark');
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ctl.setTheme('dark');
       });
     } catch (e) {
-      if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ctl.setTheme('dark');
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ctl.setTheme('dark');
     }
   }
   applyStoredTheme();
