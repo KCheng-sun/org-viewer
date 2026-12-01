@@ -1,0 +1,11 @@
+:PROPERTIES:
+:ID:       fixture-drawer-001
+:CUSTOM_ID: drawer-fixture
+:END:
+Body after drawer.
+
+* Heading
+:LOGBOOK:
+- State "DONE" from "TODO" [2026-11-30 Mon 10:00]
+:END:
+Content after logbook.
